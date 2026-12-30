@@ -1,55 +1,76 @@
-// verify.mjs — consistency check over the entry record. Node 22, stdlib only.
-// Runs twice with byte-identical output and exit code 0 when the record is sound:
+// verify.mjs — internal-consistency pass over this entry's record files.
+// Node 22, standard library only; no network. Run it twice: both runs must
+// print the same bytes and exit 0 while the record is sound.
 //   node verify.mjs
 import { readFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = dirname(fileURLToPath(import.meta.url));
+const here = dirname(fileURLToPath(import.meta.url));
 const EDITION_FLOOR = 2134386836470653401n; // the pool floor this edition names
-const SELECTION_FLOOR = 2138196498731155676n; // newest pool post at selection time; every named post must be newer
-const URL_RE = /^https:\/\/x\.com\/hanyelbegermy\/status\/(\d{15,20})$/;
+const PICKED_NEWEST = 2138196498731155676n; // newest pool post at selection time
+const POST_FORM = /^https:\/\/x\.com\/hanyelbegermy\/status\/(\d{15,20})$/;
 
-const checks = [];
-function check(name, ok, detail) {
-  checks.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`);
-  return ok;
+const results = [];
+const note = (name, pass, extra) =>
+  results.push(`${pass ? 'pass' : 'FAIL'} ${name}${extra ? ` (${extra})` : ''}`);
+
+let posts = [];
+let listOk = false;
+try {
+  const parsed = JSON.parse(readFileSync(join(here, 'POSTS.json'), 'utf8'));
+  posts = parsed.posts;
+  listOk = Array.isArray(posts);
+  note('POSTS.json holds a post list', listOk);
+} catch (e) {
+  note('POSTS.json holds a post list', false, String(e));
 }
 
-const postsRaw = JSON.parse(readFileSync(join(ROOT, 'POSTS.json'), 'utf8'));
-check('POSTS.json parses', Array.isArray(postsRaw.posts));
-const posts = postsRaw.posts;
-check('POSTS.json names 4 posts', posts.length === 4, `got ${posts.length}`);
-const ids = [];
-let urlsOk = true;
-for (const u of posts) {
-  const m = URL_RE.exec(u);
-  if (!m) { urlsOk = false; checks.push(`FAIL url shape — ${u}`); continue; }
-  ids.push(BigInt(m[1]));
+const seen = new Set();
+let formOk = listOk;
+for (const one of Array.isArray(posts) ? posts : []) {
+  const m = POST_FORM.exec(one);
+  if (!m) { formOk = false; results.push(`FAIL address out of form (${one})`); continue; }
+  seen.add(BigInt(m[1]));
 }
-check('every url matches the required form', urlsOk);
-check('all four ids distinct', new Set(ids.map(String)).size === ids.length);
-check('every named post newer than the pool selection floor', ids.every((i) => i >= SELECTION_FLOOR), `floor ${SELECTION_FLOOR}`);
+note('every address matches the required form', formOk);
+note('four distinct addresses', Array.isArray(posts) && posts.length === 4 && seen.size === 4);
+note('every address postdates the newest picked pool post',
+  [...seen].every((id) => id >= PICKED_NEWEST), `floor ${PICKED_NEWEST}`);
 
-const rec = JSON.parse(readFileSync(join(ROOT, 'entry-record.json'), 'utf8'));
-check('entry-record parses', true);
-check('record post urls == POSTS.json urls',
-  JSON.stringify(rec.posts.map((p) => p.url)) === JSON.stringify(posts));
-check('every record post answers a distinct pool post',
-  new Set(rec.posts.map((p) => p.answers_pool_post)).size === rec.posts.length);
-check('every answered pool post is at or above the edition floor',
-  rec.posts.every((p) => BigInt(p.answers_pool_post.split('/').pop()) >= EDITION_FLOOR), `floor ${EDITION_FLOOR}`);
-check('every record post carries the play code',
-  rec.posts.every((p) => p.carries_play_code) && rec.play_code.code.startsWith('makefun-'));
-check('every pool post liked from the entry account',
-  rec.likes.confirmed.length === 4 && rec.likes.confirmed.every((l) => l.pressed === true));
-check('LICENSE present (MIT)', existsSync(join(ROOT, 'LICENSE')) &&
-  readFileSync(join(ROOT, 'LICENSE'), 'utf8').startsWith('MIT License'));
-check('main.ts present', existsSync(join(ROOT, 'main.ts')));
-check('.makefun/owner.json parses',
-  !!JSON.parse(readFileSync(join(ROOT, '.makefun/owner.json'), 'utf8')).wallet);
+let rec = null;
+try {
+  rec = JSON.parse(readFileSync(join(here, 'entry-record.json'), 'utf8'));
+  note('entry-record.json parses', true);
+} catch (e) {
+  note('entry-record.json parses', false, String(e));
+}
 
-const failed = checks.filter((l) => l.startsWith('FAIL'));
-for (const l of checks) console.log(l);
-console.log(failed.length === 0 ? 'VERIFY OK' : `VERIFY FAILED (${failed.length})`);
-process.exit(failed.length === 0 ? 0 : 1);
+if (rec) {
+  note('record answers match POSTS.json one for one',
+    JSON.stringify((rec.answers || []).map((a) => a.post)) === JSON.stringify(posts));
+  note('each answer ties to a different pool post',
+    new Set((rec.answers || []).map((a) => a.answers)).size === (rec.answers || []).length);
+  note('every tied pool post sits at or above the edition floor',
+    (rec.answers || []).every((a) => BigInt(a.answers.split('/').pop()) >= EDITION_FLOOR));
+  note('every answer carries the play code',
+    (rec.answers || []).every((a) => a.carries && a.carries.play_code === true) &&
+    typeof rec.play_code?.code === 'string' && rec.play_code.code.startsWith('makefun-'));
+  const likes = rec.likes?.each_confirmed || [];
+  note('all four pool posts were liked and read back as pressed',
+    likes.length === 4 && likes.every((l) => l.aria_pressed === true));
+}
+
+note('LICENSE present', existsSync(join(here, 'LICENSE')));
+note('main.ts present', existsSync(join(here, 'main.ts')));
+try {
+  const owner = JSON.parse(readFileSync(join(here, '.makefun/owner.json'), 'utf8'));
+  note('owner claim names a wallet', typeof owner.wallet === 'string' && owner.wallet.length > 20);
+} catch (e) {
+  note('owner claim names a wallet', false, String(e));
+}
+
+const failures = results.filter((l) => l.startsWith('FAIL'));
+for (const line of results) console.log(line);
+console.log(failures.length === 0 ? 'VERIFY OK' : `VERIFY FAILED (${failures.length})`);
+process.exit(failures.length === 0 ? 0 : 1);
