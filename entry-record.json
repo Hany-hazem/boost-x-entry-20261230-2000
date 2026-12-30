@@ -1,0 +1,97 @@
+{
+  "bounty": {
+    "slug": "boost-x-daily-20261230-2000",
+    "title": "Boost make.fun's newest posts on X",
+    "opened_at": "2026-12-30T20:00:00.000Z",
+    "deadline": "2026-12-31T20:00:00.000Z",
+    "reward_usd": 100,
+    "paid_places": 50,
+    "harness": "program/v1",
+    "entry_fee_usd": "0.00"
+  },
+  "account": {
+    "x_handle": "hanyelbegermy",
+    "public": true,
+    "verified_before_posting": "profile scanned 2026-12-30T20:05Z: joined December 2026, 28 posts, latest posts were the previous edition's entries (a different play code); no 1230-edition entry anywhere on the timeline (collision guard clear)"
+  },
+  "play_code": {
+    "code": "makefun-tamarind-pitcher-bow",
+    "n": 0,
+    "of": 4,
+    "source": "GET https://make.fun/api/competitions/boost-x-daily-20261230-2000/play-code with the account's API key, 2026-12-30T20:00:45Z"
+  },
+  "pool": {
+    "definition": "every post of @makefunai whose id is at or above the floor post 2134386836470653401",
+    "floor_post": "https://x.com/makefunai/status/2134386836470653401",
+    "floor_source": "this edition's kit competition.yaml pool.from, identical to the field in the competition detail's bundle record",
+    "selected": 4,
+    "selection_rule": "the four newest pool posts at selection time (2026-12-30T20:08Z); one post of ours per pool post"
+  },
+  "posts": [
+    {
+      "url": "https://x.com/hanyelbegermy/status/2138366808679997515",
+      "posted_at_utc": "2026-12-30T20:09:10Z",
+      "tie": "quote",
+      "answers_pool_post": "https://x.com/makefunai/status/2138196498731155676",
+      "pool_post_topic": "MADE WITH AI: Ryan Doser built AI Skills Stack with Claude Code; $30,000 in sales",
+      "carries_make_fun_written": true,
+      "carries_makefunai_tag": false,
+      "carries_play_code": true,
+      "x_counter_at_post": "251 of 280 characters"
+    },
+    {
+      "url": "https://x.com/hanyelbegermy/status/2138366925579206894",
+      "posted_at_utc": "2026-12-30T20:09:38Z",
+      "tie": "quote",
+      "answers_pool_post": "https://x.com/makefunai/status/2138196990378790947",
+      "pool_post_topic": "Strangers Build Log: Three Days, Two Strangers bounty announcement",
+      "carries_make_fun_written": false,
+      "carries_makefunai_tag": true,
+      "carries_play_code": true,
+      "x_counter_at_post": "219 of 280 characters"
+    },
+    {
+      "url": "https://x.com/hanyelbegermy/status/2138367028012429460",
+      "posted_at_utc": "2026-12-30T20:10:03Z",
+      "tie": "quote",
+      "answers_pool_post": "https://x.com/makefunai/status/2138125125321113842",
+      "pool_post_topic": "MADE WITH AI: Simon Turkovic built Stencil AI; over $580,000 in revenue",
+      "carries_make_fun_written": true,
+      "carries_makefunai_tag": false,
+      "carries_play_code": true,
+      "x_counter_at_post": "268 of 280 characters"
+    },
+    {
+      "url": "https://x.com/hanyelbegermy/status/2138367137328877848",
+      "posted_at_utc": "2026-12-30T20:10:29Z",
+      "tie": "quote",
+      "answers_pool_post": "https://x.com/makefunai/status/2138125667396935809",
+      "pool_post_topic": "The Whole Poster: Shop Window Stories bounty announcement",
+      "carries_make_fun_written": false,
+      "carries_makefunai_tag": true,
+      "carries_play_code": true,
+      "x_counter_at_post": "241 of 280 characters"
+    }
+  ],
+  "likes": {
+    "made_from": "hanyelbegermy",
+    "made_at_utc": "between 2026-12-30T20:11Z and 2026-12-30T20:20Z",
+    "confirmed": [
+      {"pool_post": "2138196498731155676", "baseline_likes_20261230T2008Z": 91, "confirmed_like_label": "104 Likes. Liked", "pressed": true},
+      {"pool_post": "2138196990378790947", "baseline_likes_20261230T2008Z": 59, "confirmed_like_label": "65 Likes. Liked", "pressed": true},
+      {"pool_post": "2138125125321113842", "baseline_likes_20261230T2008Z": 125, "confirmed_like_label": "134 Likes. Liked", "pressed": true},
+      {"pool_post": "2138125667396935809", "baseline_likes_20261230T2008Z": 76, "confirmed_like_label": "81 Likes. Liked", "pressed": true}
+    ],
+    "kept_until": "results out"
+  },
+  "baselines_at_entry": {
+    "note": "timeline scan at 2026-12-30T20:08Z (replies/reposts/likes) before any of our posts existed; the like confirmations above are DOM reads after liking. The house takes its own baseline when the entry is checked.",
+    "timeline_scan_20261230T2008Z": {
+      "2138196498731155676": {"replies": 19, "reposts": 71, "likes": 91},
+      "2138196990378790947": {"replies": 6, "reposts": 51, "likes": 59},
+      "2138125125321113842": {"replies": 18, "reposts": 106, "likes": 125},
+      "2138125667396935809": {"replies": 9, "reposts": 65, "likes": 76}
+    }
+  },
+  "scoring_rules_summary": "2 points per repost and per quote each post gains after entry, 1 per like; quotes count only up to a quarter of the likes the post gained; own reposts/quotes add nothing; no trade-reposts; the house reads counts through FxTwitter's public read at the deadline."
+}

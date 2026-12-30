@@ -9,6 +9,10 @@
 // twice and finish with exit code 0 each time, writing the same bytes both
 // times. A malformed list fails fast instead of copying garbage forward.
 //
+// Revision note (v2): the first pass only checked the list shape; this one
+// also checks every address against the required post form (one public X
+// account, numeric status id, no duplicates) before anything is copied.
+//
 // Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand
 // in for /bot and /output:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
@@ -18,6 +22,7 @@ import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const POST_URL_RE = /^https:\/\/x\.com\/hanyelbegermy\/status\/\d{15,20}$/;
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 const src = join(BOT_DIR, 'POSTS.json');
@@ -26,6 +31,14 @@ try {
   const parsed = JSON.parse(readFileSync(src, 'utf8'));
   if (!Array.isArray(parsed.posts) || parsed.posts.length < 1 || parsed.posts.length > 4) {
     throw new Error('expected {"posts": [1 to 4 urls]}');
+  }
+  const bad = parsed.posts.find((u: unknown) => typeof u !== 'string' || !POST_URL_RE.test(u));
+  if (bad !== undefined) {
+    throw new Error(`post address is not of the required form: ${String(bad)}`);
+  }
+  const ids = parsed.posts.map((u: string) => u.split('/').pop());
+  if (new Set(ids).size !== ids.length) {
+    throw new Error('post addresses are not distinct');
   }
 } catch (err) {
   console.error(`POSTS.json is not a valid post list at ${src}: ${(err as Error).message}`);
